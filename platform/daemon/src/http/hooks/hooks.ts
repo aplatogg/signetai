@@ -2234,7 +2234,6 @@ export async function handleSessionEnd(
 	const sessionKey = req.sessionKey || req.sessionId;
 	const agentId = resolveAgentId({ agentId: req.agentId, sessionKey: req.sessionKey || req.sessionId });
 	await ensureAgentRegistered(agentId);
-	await appendSessionEndAssistantTurn(req, sessionKey, agentId);
 	const endedAt = req.capturedAt ?? new Date().toISOString();
 	const boundaryReason = upload
 		? normalizeSessionBoundaryReason("session_shutdown")
@@ -2327,6 +2326,7 @@ export async function handleSessionEnd(
 		});
 		return { memoriesSaved: 0, queued: false };
 	}
+	await appendSessionEndAssistantTurn(req, sessionKey, agentId);
 	const captured = await captureSessionEndEvidence(req, workspaces, upload, endedAt);
 
 	scheduleDeferredSessionEndWork({
